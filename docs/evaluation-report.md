@@ -1,6 +1,6 @@
 # Evaluation report
 
-Written by `python -m evals.suite` on 2026-12-22 22:56. The cases are listed in `golden-dataset-review.md`.
+Written by `python -m evals.suite` on 2026-12-22 23:06. The cases are listed in `golden-dataset-review.md`.
 
 ## Summary
 
@@ -48,7 +48,7 @@ From the cases in `evals/data/golden.jsonl`, through the shipped code. Their pag
 |---|---|---|---|
 | Tool calls, by tool and outcome | `tool_calls_total` | no data: not deployed | recorded. outcome=blocked_url, tool=fetch_official_page: 1; outcome=crash, tool=fetch_official_page: 1; outcome=credits_exhausted, tool=fetch_official_page: 1; outcome=ok, tool=fetch_official_page: 201; outcome=ok, tool=list_watched_sources: 1; outcome=ok, tool=report_change: 2; outcome=ok, tool=report_change.confirm: 4; outcome=prompt_injection, tool=fetch_official_page: 1; outcome=web_unavailable, tool=fetch_official_page: 1 |
 | Tool Server-Error Rate | `crash, web_unavailable, credits_exhausted / total` | no data: not deployed | recorded. 3 of 213 calls (failures caused on purpose) |
-| Tool Call Latency p50/p95/p99 (ms) | `server spans` | no data: not deployed | recorded. p50 7 ms, p95 10 ms, p99 15 ms (200 calls) over in-process HTTP with an instant web reader |
+| Tool Call Latency p50/p95/p99 (ms) | `server spans` | no data: not deployed | recorded. p50 7 ms, p95 8 ms, p99 12 ms (200 calls) over in-process HTTP with an instant web reader |
 | Page fetches, by tier and outcome | `web_fetch_total` | no data: not deployed | recorded. outcome=blocked_url, tier=none: 1; outcome=credits_exhausted, tier=A: 1; outcome=error, tier=A: 1; outcome=ok, tier=A: 164; outcome=page_unusable, tier=A: 1; outcome=prompt_injection, tier=A: 1; outcome=web_unavailable, tier=A: 1 |
 | Cache Hit Ratio | `web_cache_total` | no data: not deployed | recorded. hit=False: 155; hit=True: 50 |
 | Web credits, per tenant and day | `web_credits_used` | no data: not deployed | recorded. tenant=<tenant>: 830 |

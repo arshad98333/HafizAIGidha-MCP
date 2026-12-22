@@ -37,7 +37,13 @@ class LocalBlobStore:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(f".{uuid.uuid4().hex}.tmp")
         tmp.write_bytes(text.encode("utf-8", "replace"))
-        os.replace(tmp, path)
+        try:
+            os.replace(tmp, path)
+        except PermissionError:  # Windows refuses when another task saves the same page. Same name, same bytes.
+            if not path.exists():
+                raise
+        finally:
+            tmp.unlink(missing_ok=True)
 
     async def get(self, content_hash: str) -> str:
         data = await asyncio.to_thread(self._path(content_hash).read_bytes)
