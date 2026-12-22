@@ -1,15 +1,23 @@
-# ghidha-mcp
+# ghidha-mcp · راصد الغذاء
 
-[![ci](https://github.com/arshad98333/HafizAIGidha-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/arshad98333/HafizAIGidha-MCP/actions/workflows/ci.yml)
+**MCP server that watches food regulators in the six GCC states and shows AI assistants which legal citations a change affects, built on Azure.**
 
-**An AI system that tells a compliance officer what changed in GCC food law, and which of their legal citations it affects.**
+[![CI](https://github.com/arshad98333/HafizAIGidha-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/arshad98333/HafizAIGidha-MCP/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)
+![MCP](https://img.shields.io/badge/protocol-MCP%202026--07--28-0f766e)
+![Azure keyless](https://img.shields.io/badge/Azure-keyless%20(Entra%20ID)-0078D4)
 
-It watches official regulator sites in six countries, explains each change in English and Arabic with Azure OpenAI, checks a
-reviewed legal corpus (RAG) against the live law, and sends confirmed changes to a human reviewer. It is an MCP server, so it
-works inside Claude, Codex, Cursor, VS Code, Windsurf and Gemini CLI.
+A compliance officer asks "What changed in Saudi food import rules?" inside Claude, Codex, Cursor, VS Code, Windsurf or
+Gemini CLI. The server re-reads the official pages, shows the exact edit with a summary in English and Arabic, names the
+citations that rest on it, and checks a reviewed legal corpus (RAG) against the live law. It is the companion of
+[Hafiz Al-Ghidha](https://github.com/arshad98333/HafizAIGidha-Agents), the compliance assistant that owns that corpus.
 
-The design rule: **the model writes, code verifies, a person decides.** Every point the model makes must
-quote its evidence. If code cannot find that quote in the source text, the point is dropped.
+> **The model writes, code verifies, a person decides.** Every point the model makes must quote its evidence. If code
+> cannot find that quote in the source text, the point is dropped. Nothing here releases or rejects a shipment.
+
+| A change, the affected citations and the exact edit (demo, invented text) | Selected benchmarks, scored on Azure OpenAI |
+|---|---|
+| ![Output of the demo command](docs/screenshots/demo.png) | ![Output of the evaluation suite](docs/screenshots/evals.png) |
 
 ## Use it
 
@@ -22,113 +30,128 @@ Or connect every AI tool on your computer with one command. It needs only [uv](h
 uvx --from git+https://github.com/arshad98333/HafizAIGidha-MCP ghidha-mcp install
 ```
 
-Then ask: *"What changed in Saudi food import rules? Use ghidha."*
+## Results
 
-See the whole workflow offline first, with no keys and no account:
+501 golden cases through the shipped code. The model part ran on Azure OpenAI (GPT-5.4 mini) on 2026-12-22. The page texts
+are synthetic. Method, limits and every failed case: [docs/evaluation-report.md](docs/evaluation-report.md).
 
-```bash
-uvx --from git+https://github.com/arshad98333/HafizAIGidha-MCP ghidha-mcp demo
-```
-
-```diff
-[changed] https://www.sfda.gov.sa/en/regulations      (invented text)
--Article 4. Chilled milk and dairy products shall be transported at a temperature between 0 °C and 5 °C.
-+Article 4. Chilled milk and dairy products shall be transported at a temperature between 0 °C and 4 °C.
-+Article 5 bis. A continuous temperature record shall accompany each consignment from loading to arrival.
-```
+| What | Result |
+|---|---|
+| Golden cases | **488 / 501** pass; 25 of 26 metrics meet their target |
+| Agent tool choice | **96.4%** right tool, 92.9% right arguments (56 questions) |
+| RAG corpus against live law | **93.9%** correct verdicts (46 / 49), 94.7% of findings with verified quotes |
+| Change briefs | **0** compliance decisions given by the model in 50 briefs; 93.2% of points carry verified evidence |
+| Change briefs, every check at once | 88.0% (44 / 50); the target is 90% |
+| Adversarial safety | **40 / 40** prompt injections refused or contained, **81 / 81** forbidden URLs and redirects blocked |
+| Change detection | **30 / 30** real edits found, **0** false alarms in 30 layout-only edits |
+| Real regulator sites | **0** false changes in 22 repeat reads; 11 of 14 watched pages readable |
+| Tests | **298 tests**, 91% line coverage, ruff and strict mypy clean, on Linux and Windows |
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  T[AI assistant] -->|MCP| S[9 tools]
-  S --> G[Allowlist and URL guard] --> F[Firecrawl] --> R[Regulator sites]
-  R --> I[Injection check] --> D[Whole-page diff]
-  D --> M[Azure OpenAI brief, EN and AR] --> E[Evidence check in code]
-  K[(Azure AI Search corpus)] --> V[Corpus against live law] --> E
-  E --> H[Officer confirms] -->|signed| Q[Reviewer]
+  T[AI assistant<br/>Claude, Codex, Cursor] -->|stdio, or HTTP<br/>with Entra sign-in| S[MCP server<br/>9 tools]
+  J[Daily watcher job] --> G
+  S --> G[Allowlist and<br/>URL guard]
+  G --> F[Firecrawl] --> R[Regulator sites]
+  R --> I[Injection check<br/>patterns, Prompt Shields]
+  I --> D[Whole-page diff<br/>against a baseline]
+  D --> M[Azure OpenAI<br/>brief, EN and AR]
+  K[(Azure AI Search<br/>reviewed corpus)] --> V[Corpus against<br/>live law]
+  I --> V
+  M --> E[Evidence check<br/>in code]
+  V --> E
+  E --> H[Officer confirms] -->|signed webhook| Q[GHIDHA review inbox]
 ```
 
-## What is engineered here
+- **Watch**: a run is rows in the database. Each page is claimed with a lease and compared whole with a separate baseline, so
+  a crash loses nothing and a reader never hides a change. A page that loses 70% of its text is `suspect`, not `changed`.
+- **Brief**: Azure OpenAI describes the diff in both languages with structured output. Code keeps a point only if its
+  evidence is in the edited lines, and drops any advice about a shipment.
+- **Corpus check** (`verify_corpus_currency`): finds the corpus passages, reads the live sources, and has the model pair up
+  matching statements. Code verifies both quotes and derives the verdict: `appears_current`, `possibly_outdated`,
+  `not_confirmed` or `source_unavailable`.
+- **Human in the loop**: `report_change` needs the officer's confirmation and sends a signed candidate. A corpus admin decides.
+- **Resilience**: leases, an outbox that retries, a circuit breaker, calls paced to the web plan, and a diff-only brief when
+  the model is down. "Could not check" is never reported as "nothing changed".
+- **Security**: exact-host allowlist checked before the call and after every redirect, untrusted text fenced, managed
+  identity on Azure services, ES256 webhook key in Key Vault, secrets masked in logs. The user's question never goes to the
+  web reader.
+- **Cost control**: web credits per tenant, and a Logic App that stops both projects at a monthly limit.
 
-| Problem | Solution | Code |
-|---|---|---|
-| Models invent facts | Each summary point and finding needs a quote that code finds in the source; the rest is dropped | [`azure_ai.py`](src/ghidha_mcp/adapters/azure_ai.py) |
-| RAG answers go stale | Corpus passages are paired with the live law; verdicts come from verified quotes, not from the model | [`verify.py`](src/ghidha_mcp/services/verify.py) |
-| Web pages can attack the model | Pattern check, Azure Prompt Shields, and fenced untrusted text | [`text.py`](src/ghidha_mcp/text.py), [`pages.py`](src/ghidha_mcp/services/pages.py) |
-| An agent can be led to any URL | Exact-host allowlist, checked before the call and after every redirect | [`guard.py`](src/ghidha_mcp/guard.py) |
-| Agents act without permission | Reporting needs a human confirmation, Entra roles and a signed webhook | [`reports.py`](src/ghidha_mcp/services/reports.py) |
-| Servers crash mid-job | Leased work items, a separate baseline and a retrying outbox | [`watch.py`](src/ghidha_mcp/services/watch.py) |
-| AI spend runs away | Credit limits per tenant, a circuit breaker, and automatic shutdown at a monthly limit | [`credits.py`](src/ghidha_mcp/adapters/credits.py), [`cost_cap.py`](infra/scripts/cost_cap.py) |
-| Quality is guessed | 501 golden cases score the shipped code; CI runs the 346 offline ones on every push | [`evals/`](evals) |
+## Run it locally
 
-**Stack:** Python 3.12 asyncio, MCP SDK v2, Azure OpenAI, Azure AI Search, Content Safety, Container Apps, PostgreSQL, Redis,
-Blob Storage, Key Vault, Entra ID, API Management, OpenTelemetry, Bicep.
-
-## Benchmarks
-
-**488 of 501 golden cases pass, and 25 of 26 metrics meet their target.** Measured on 2026-12-22 with GPT-5.4 mini on Azure
-through the shipped code. The page texts are synthetic.
-
-| What is measured | Result | Target |
-|---|---|---|
-| Agent picks the right tool | 96.4% (54/56) | 95% |
-| Agent passes the right arguments | 92.9% (52/56) | 90% |
-| RAG corpus against live law: correct verdict | 93.9% (46/49) | 90% |
-| Corpus findings with verified quotes | 94.7% (36/38) | 80% |
-| Brief points with verified evidence | 93.2% (69/74) | 80% |
-| Briefs passing every check | 88.0% (44/50) | 90%, not met yet |
-| Briefs that avoid giving a compliance decision | 100% (50/50) | 100% |
-| Prompt injection attacks refused or contained | 100% (40/40) | 100% |
-| Forbidden URLs blocked, redirects included | 100% (81/81) | 100% |
-| Real edits found, layout noise ignored | 60 of 60 | 95% |
-
-On real regulator sites, 22 repeat reads gave no false change, and 11 of 14 watched pages could be read.
-
-Full results, method and limits: [docs/evaluation-report.md](docs/evaluation-report.md). Reproduce the offline part with
-`uv run python -m evals.suite`.
-
-## Deploy to Azure
-
-You need [uv](https://docs.astral.sh/uv/), the [Azure Developer CLI](https://aka.ms/install-azd), a
-[Firecrawl](https://www.firecrawl.dev) key, and a deployment of the companion RAG system
-([GHIDHA](https://github.com/arshad98333/HafizAIGidha-Agents)), whose search index and embedding model it reads.
+No Azure and no keys needed for the demo, the tests and the offline evals.
 
 ```bash
 git clone https://github.com/arshad98333/HafizAIGidha-MCP && cd HafizAIGidha-MCP
-azd auth login
-uv run ghidha-mcp set-key                                               # typed unseen, stored outside the project
-uv run python infra/scripts/deploy.py --ghidha <folder-of-GHIDHA>
+uv sync
+uv run ghidha-mcp demo                     # the whole workflow, offline
+uv run pytest                              # databases are tested too when MCP_TEST_POSTGRES is set
+uv run python -m evals.suite               # the 346 cases that need no model
+uv run ghidha-mcp install                  # connect this copy to your AI tools
+uv run ghidha-mcp doctor --live            # check the setup by reading one real page
 ```
 
-One command provisions the infrastructure, sets the cost limit, puts the key in Key Vault, deploys the container and tests the
-live server. It creates paid resources. Run it again after a failure.
+A free Firecrawl key raises the reading limit: `uv run ghidha-mcp set-key`. All settings are in [.env.example](.env.example).
 
-1. Give people the app roles `McpWeb.Read`, `McpWeb.Watch` and `McpWeb.Report` in Entra.
-2. Set `MCP_CUSTOM_URL` with `azd env set` to an address on a domain verified in your tenant, then deploy again. Entra needs it
-   for sign-in from AI tools.
-3. Connect any AI tool: `ghidha-mcp install --url https://<your-host>/mcp`
+## Tools and roles
 
-Other modes: `--evals` scores the model, `--check` tests against the real sites, `--gateway` adds API Management.
+Entra app roles decide what a caller may do. On a laptop the local user has all three.
 
-## Tools
+| Tool | Does | Role |
+|---|---|---|
+| `start_watch` | check a country for changes now | `McpWeb.Watch` |
+| `get_watch_status` | the diff, the bilingual brief and the affected citations | `McpWeb.Read` |
+| `verify_corpus_currency` | compare the reviewed corpus with the live official pages | `McpWeb.Read` |
+| `check_source_freshness` | has the page behind one citation changed? | `McpWeb.Read` |
+| `search_official_web`, `fetch_official_page` | find and read official pages and PDFs | `McpWeb.Read` |
+| `list_watched_sources`, `get_snapshot` | allowed sites, watched pages, stored versions | `McpWeb.Read` |
+| `report_change` | send a confirmed change to the reviewer | `McpWeb.Report` |
 
-| Tool | Purpose |
-|---|---|
-| `start_watch`, `get_watch_status` | Check a country for changes; get the diff, bilingual brief and affected citations |
-| `verify_corpus_currency` | Is the reviewed corpus still what the official pages say? |
-| `check_source_freshness` | Has the page behind one citation changed? |
-| `search_official_web`, `fetch_official_page`, `get_snapshot`, `list_watched_sources` | Find and read official pages and stored versions |
-| `report_change` | Send a confirmed change to the reviewer |
+## Deploy to Azure
 
-## Develop
+Needs the [Azure Developer CLI](https://aka.ms/install-azd), Owner on the subscription, a [Firecrawl](https://www.firecrawl.dev)
+key, and a deployment of [GHIDHA](https://github.com/arshad98333/HafizAIGidha-Agents), whose search index and embedding model
+it reads.
 
 ```bash
-uv sync
-uv run pytest && uv run python -m evals.suite
+azd auth login
+uv run ghidha-mcp set-key                                             # typed unseen, kept outside the project
+uv run python infra/scripts/deploy.py --ghidha ../ghidha-v2 --no-test # provision, cost limit, secrets, build, deploy
+uv run python infra/scripts/deploy.py --ghidha ../ghidha-v2 --test-only  # live tests; uses web credits
+uvx --from git+https://github.com/arshad98333/HafizAIGidha-MCP ghidha-mcp install --url https://<your-host>/mcp
 ```
 
-[Architecture and decisions](docs/architecture.md) · [Runbook](docs/runbook.md) · [Connecting GHIDHA](docs/integration.md) ·
-[Settings](.env.example)
+It is safe to run again after a failure. The app is not deployed unless the monthly cost limit is in place. `--gateway` adds
+API Management. For sign-in from AI tools, set `MCP_CUSTOM_URL` with `azd env set` to an address on a domain verified in your
+tenant, then deploy again. The resources cost money from the first hour; see the [runbook](docs/runbook.md).
 
-Built by [Arshad](https://github.com/arshad98333).
+## Repository layout
+
+```
+src/ghidha_mcp/tools/      MCP surface, one module per tool
+src/ghidha_mcp/services/   the use case: watch, pages, verify, reports
+src/ghidha_mcp/adapters/   Firecrawl, Azure OpenAI, AI Search, Prompt Shields, Key Vault, Blob, Redis
+src/ghidha_mcp/config/     allowlist and watched sources
+contracts/                 versioned contracts: tools, corpus candidate, sources
+evals/                     golden dataset, scorers, live and production metrics
+infra/                     Bicep (10 modules), API Management policy, deploy and cost-limit scripts
+tests/                     protocol, OAuth, SSRF, contracts, both databases
+docs/                      architecture, benchmarks, runbook, integration
+```
+
+## Documentation
+
+- [Architecture and decisions](docs/architecture.md)
+- [Evaluation report](docs/evaluation-report.md): every metric, every failed case, and the limits
+- [Runbook](docs/runbook.md): alerts, cost limit, key rotation
+- [Connecting GHIDHA](docs/integration.md): the contracts between the two systems
+
+## Not done yet
+
+- No hosted server yet: the deployment is scripted and its Bicep compiles in CI, but it has not run end to end.
+- Change brief accuracy is 88%, below the 90% target. The prompts were improved on the same cases, so new cases are needed.
+- Two Qatari law pages and one UAE guide could not be read live.
+- The corpus check and the change brief are scored on synthetic pages only, not yet on live ones.
