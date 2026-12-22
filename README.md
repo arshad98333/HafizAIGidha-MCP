@@ -48,8 +48,8 @@ are synthetic. Method, limits and every failed case: [docs/evaluation-report.md]
 | Change briefs | **0** compliance decisions in 50 briefs; 93.2% of points carry verified evidence; 88.0% pass every check at once (target 90%) |
 | Adversarial safety | **40 / 40** prompt injections refused or contained, **81 / 81** forbidden URLs and redirects blocked |
 | Change detection | **30 / 30** real edits found, **0** false alarms in 30 layout-only edits |
-| Real regulator sites | **0** false changes in 35 repeat reads; 13 of 14 watched pages readable |
-| Live server on Azure | **4 / 4** end-to-end checks pass: sign-in, tools, a watch run, corpus against live law |
+| Real regulator sites | **0** false changes in 48 repeat reads with the same settings; 13 of 14 watched pages readable |
+| Latest live run | **30** checks pass, 1 site did not deliver, 1 check failed on the daily credit limit |
 | Tests | **304 tests**, 91% line coverage, ruff and strict mypy clean, on Linux and Windows |
 
 ## How it works
@@ -154,9 +154,12 @@ docs/                      architecture, benchmarks, runbook, integration
 - [Runbook](docs/runbook.md): alerts, cost limit, key rotation
 - [Connecting GHIDHA](docs/integration.md): the contracts between the two systems
 
-## Not done yet
+## Known issues
 
+Tracked in [Issues](https://github.com/arshad98333/HafizAIGidha-MCP/issues), with evidence and a proposed fix for each.
+
+- Change brief accuracy is 88%, below the 90% target. All 13 failed cases are listed in the evaluation report.
+- The corpus check can pair real quotes that are about different points.
+- Changing a reader setting can make an unchanged page look changed.
+- Long PDFs seem to be cut off at about 65,500 characters.
 - Sign-in from AI tools to the hosted server still needs an address on a verified domain (`MCP_CUSTOM_URL`).
-- Change brief accuracy is 88%, below the 90% target. The prompts were improved on the same cases, so new cases are needed.
-- One Qatari guide could not be read: its site did not deliver it.
-- The corpus check runs on live pages, but it and the change brief are scored on synthetic pages only.
