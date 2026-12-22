@@ -6,6 +6,7 @@ import json
 from types import SimpleNamespace as Ns
 
 import httpx
+from openai import RateLimitError
 
 from evals import golden, production, suite
 from ghidha_mcp.settings import Settings
@@ -48,7 +49,7 @@ async def test_model_cases_go_through_the_production_calls(monkeypatch) -> None:
             body = {"headline_en": "Limit lowered", "headline_ar": "خفض الحد", "points": [point, advice]}
         return Ns(choices=[Ns(message=Ns(content=json.dumps(body)))])
 
-    client = Ns(chat=Ns(completions=Ns(create=create)), close=Credential().close)
+    client = Ns(with_options=lambda **_: client, chat=Ns(completions=Ns(create=create)), close=Credential().close)
     monkeypatch.setattr("ghidha_mcp.adapters.azure_ai.openai_client", lambda *_: client)
     monkeypatch.setattr("ghidha_mcp.adapters.identity.azure_credential", lambda _: Credential())
     settings = Settings(azure_openai_endpoint="https://o.test", azure_openai_deployment="fast")
@@ -91,3 +92,21 @@ async def test_production_values_come_from_the_workspace_and_errors_are_shown(mo
     text = production.render([], [], {}, await production.query(), "")
     assert "cost 41.24, currency USD, monthlyBudget 150" in text
     assert "outcome ok, value 7" in text and "| no events |" in text and "HTTP 403: no access" in text
+
+
+async def test_a_case_azure_never_answered_is_not_scored_but_a_bad_answer_is_a_failure(monkeypatch) -> None:
+    cases = [c for c in golden.load() if c["id"] in ("AZ-001", "AZ-081", "AZ-163")]
+    limit = RateLimitError("429", response=httpx.Response(429, request=httpx.Request("POST", "https://o")), body=None)
+
+    async def create(*, tools=None, messages, **_):
+        if tools or "CORPUS PASSAGE" in messages[-1]["content"]:
+            raise limit
+        return Ns(choices=[Ns(message=Ns(content="{}"))])
+
+    client = Ns(with_options=lambda **_: client, chat=Ns(completions=Ns(create=create)), close=Credential().close)
+    monkeypatch.setattr("ghidha_mcp.adapters.azure_ai.openai_client", lambda *_: client)
+    monkeypatch.setattr("ghidha_mcp.adapters.identity.azure_credential", lambda _: Credential())
+    settings = Settings(azure_openai_endpoint="https://o.test", azure_openai_deployment="fast")
+    results, _ = await golden.ask_azure(cases, settings)
+    assert results["AZ-001"] == results["AZ-163"] == ["NO ANSWER: RateLimitError"]
+    assert results["AZ-081"] == ["bad answer: ValidationError"]

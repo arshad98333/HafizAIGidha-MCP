@@ -14,6 +14,7 @@ from typing import Any
 
 import httpx
 import jsonschema
+from openai import APIConnectionError, InternalServerError, RateLimitError
 
 from ghidha_mcp import telemetry
 from ghidha_mcp.adapters import azure_ai, firecrawl
@@ -26,7 +27,7 @@ from ghidha_mcp.auth import LOCAL
 from ghidha_mcp.container import Services, open_services
 from ghidha_mcp.contracts import candidate_schema
 from ghidha_mcp.demo import FakeReader
-from ghidha_mcp.errors import CreditsExhausted, GhidhaError, InvalidInput, WebUnavailable
+from ghidha_mcp.errors import CorpusUnavailable, CreditsExhausted, GhidhaError, InvalidInput, WebUnavailable
 from ghidha_mcp.models import Jurisdiction
 from ghidha_mcp.services.watch import _loose
 from ghidha_mcp.settings import Settings
@@ -480,6 +481,7 @@ async def currency_problems(case: Case, comparer: Any, stats: Stats) -> Problems
 
     page_text = f"{case['live_excerpt']}\n\nPublic information of the authority. {words}. Contact the service centre for more help."
     reader = FakeReader({url: page_text})
+    reader.rendered[url] = page_text
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         async with open_services(Settings(home=Path(tmp)), reader=reader, corpus=Corpus(), comparer=comparer) as s:
             r = await s.verify.check("topic", jurisdiction, LOCAL)
@@ -504,9 +506,10 @@ async def ask_azure(cases: list[Case], s: Settings) -> tuple[dict[str, Problems]
         }
         for t in (await tools_contract())["tools"]
     ]
-    gate = asyncio.Semaphore(4)
+    client = client.with_options(max_retries=30)  # the quota is per minute; wait as long as Azure says
+    gate = asyncio.Semaphore(2)
     stats: Stats = {}
-    comparer = azure_ai.AzureOpenAIComparer(client, s.azure_openai_deployment)
+    comparer = azure_ai.AzureOpenAIComparer(client, s.azure_openai_deployment, timeout_s=900)
 
     async def one(c: Case) -> Problems:
         async with gate:
@@ -529,8 +532,10 @@ async def ask_azure(cases: list[Case], s: Settings) -> tuple[dict[str, Problems]
                     )  # fmt: skip
                     return brief_problems(c, json.loads(r.choices[0].message.content or "{}"), stats)
                 return await currency_problems(c, comparer, stats)
-            except Exception as exc:
-                return [f"NO ANSWER: {type(exc).__name__}"]
+            except Exception as exc:  # a bad answer is a failure; only an answer that never came is not scored
+                cause = exc.__cause__ if isinstance(exc, CorpusUnavailable) else exc
+                silent = isinstance(cause, (APIConnectionError, RateLimitError, InternalServerError, TimeoutError))
+                return [f"{NO_ANSWER if silent else 'bad answer'}: {type(cause).__name__}"]
 
     results = await asyncio.gather(*(one(c) for c in cases))
     await client.close()
@@ -545,6 +550,7 @@ RUN = {
     "allowlist_tier_b": allowlist, "allowlist_expect": allowlist, "text_looks_truncated": text_rules,
     "text_check_keywords": text_rules, "contract_corpus_candidate": contract, "breaker_and_credits": machinery,
 }  # fmt: skip
+NO_ANSWER = "NO ANSWER"
 MODEL = ("tool_call_routing", "change_brief_azure_openai", "corpus_currency_azure_openai")
 
 

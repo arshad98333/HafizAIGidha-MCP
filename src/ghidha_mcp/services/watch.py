@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from collections import Counter
 from collections.abc import Awaitable, Callable
 from urllib.parse import urlsplit
@@ -168,8 +169,11 @@ class WatchService:
             or [s for s in sources if _loose(key) in {_loose(k) for k in s.citation_keys}]
         )
         if not matching:
+            country = _loose(key)[0]
+            near = sorted({k.split("#")[0] for s in sources for k in s.citation_keys if _loose(k)[0] == country})
             raise NotFound(
-                f"No official page is recorded for '{citation_key[:80]}'. Keys look like SA-PROFILE:import_clearance."
+                f"No official page is recorded for '{citation_key[:80]}'. "
+                + (f"Keys of {country}: {', '.join(near)}." if near else "Keys look like SA-PROFILE:import_clearance.")
             )
         # Pages with legal text first; home pages only when nothing better backs the key.
         matching.sort(key=lambda s: urlsplit(s.url).path.rstrip("/") in _HOME_PATHS)
@@ -257,9 +261,11 @@ class WatchWorker:
 def _loose(key: str) -> tuple[str, str]:
     """Country and section name only. Models shorten KW-PROFILE:legal_framework.operative_regulation#1 to
     KW:operative_regulation; the answer lists the full keys, so a reader sees what was checked."""
-    country, _, section = key.partition(":")
-    name = section.split("#")[0].split(".")[-1].strip().lower().replace("_and_", "_")
-    return country.strip().upper().removesuffix("-PROFILE"), name
+    m = re.match(r"\s*([A-Za-z]{2,3})(?:-PROFILE)?\s*[:-]\s*(.+)", key, re.IGNORECASE)
+    if not m:
+        return "", key
+    name = m[2].split("#")[0].split(".")[-1].strip().lower().replace("_and_", "_")
+    return m[1].upper(), name
 
 
 def _failed(source: Source, baseline: str | None, why: str) -> PageChange:

@@ -112,7 +112,26 @@ def words(text: str) -> list[str]:
 def quotes(text: str, quote: str) -> bool:
     """Whether `text` contains the words of `quote` in the same order, with nothing between them."""
     needle = words(quote)
-    return bool(needle) and f" {' '.join(needle)} " in f" {' '.join(words(text))} "
+    if not needle:
+        return False
+    hay = words(text)
+    first, rest, n = needle[0], needle[1:], len(needle)
+    return any(_starts(hay[i], first) and hay[i + 1 : i + n] == rest for i in range(len(hay) - n + 1))
+
+
+def _starts(word: str, first: str) -> bool:
+    """Arabic joins and, so, by, for and like to the next word, and a quote often begins without that letter."""
+    joined = len(first) >= 3 and "\u0600" <= first[0] <= "\u06ff" and word[:1] in "وفبلك" and word[1:] == first
+    return word == first or joined
+
+
+def quotes_edit(lines: list[str], quote: str) -> bool:
+    """Whether `quote` comes from one line, or is the old and the new wording one after the other."""
+    if any(quotes(line, quote) for line in lines):
+        return True
+    w = words(quote)
+    parts = ((" ".join(w[:i]), " ".join(w[i:])) for i in range(3, len(w) - 2))
+    return any(all(any(quotes(line, p) for line in lines) for p in pair) for pair in parts)
 
 
 _DECISION = re.compile(

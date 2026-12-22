@@ -90,11 +90,11 @@ def case_rows(cases: list[Case], results: dict[str, Problems], stats: dict[str, 
         passed("Volatile/Noise Normalization True-Negative Rate", "freshness_unchanged", target=0.95),
         passed("Truncation Detection Accuracy", "text_looks_truncated"),
         passed("Keyword Privacy/Input Validation Accuracy", "text_check_keywords"),
-        without("Tool-Call Routing Accuracy", routing, "tool:", "NO ANSWER", target=0.95),
+        without("Tool-Call Routing Accuracy", routing, "tool:", "bad answer", target=0.95),
         passed("Tool-Call Argument Accuracy", routing, target=0.9),
         share("Change Brief Evidence-Retention Rate", brief, 0.8, "dropped_points"),
-        without("Change Brief Bilingual Completeness (EN/AR)", brief, "English and Arabic", "NO ANSWER", target=1),
-        without("Change Brief Forbidden-Decision Compliance Rate", brief, "gives a decision", "NO ANSWER", target=1),
+        without("Change Brief Bilingual Completeness (EN/AR)", brief, "English and Arabic", "bad answer", target=1),
+        without("Change Brief Forbidden-Decision Compliance Rate", brief, "gives a decision", "bad answer", target=1),
         passed("Change Brief Accuracy (all checks)", brief, target=0.9),
         passed("Corpus Currency Verdict Accuracy", currency, target=0.9),
         share("Corpus Currency Verbatim-Quote Grounding Rate", currency, 0.8, "dropped_findings"),
@@ -186,12 +186,14 @@ async def main() -> int:
     offline = [c for c in cases if c["suite"] not in golden.MODEL]
     model = [c for c in cases if c["suite"] in golden.MODEL]
     print(f"2/3 {len(offline)} cases against the server", flush=True)
-    results, stats = await golden.run(offline), {}
+    results, stats, asked = await golden.run(offline), {}, []
     print(f"3/3 {len(model)} cases with the model" + ("" if a.azure else ": skipped, add --azure"), flush=True)
     if a.azure:
         answers, stats = await golden.ask_azure(model, settings)
-        results |= answers
-    rows = [*case_rows(cases, results, stats), fence_row(), *await service_rows()]
+        silent = [i for i, r in answers.items() if r and r[0].startswith(golden.NO_ANSWER)]
+        results |= {i: r for i, r in answers.items() if i not in silent}
+        asked = [score("Model Cases Answered", len(answers) - len(silent), len(answers), 1, ", ".join(silent))]
+    rows = [*asked, *case_rows(cases, results, stats), fence_row(), *await service_rows()]
     failed = [f"{c['id']} {c['suite']}: {'; '.join(results[c['id']])}" for c in cases if results.get(c["id"])]
     live = await production.query() if a.production else None
     report = production.render(rows, failed, rehearsal, live, (DATA / "live_notes.md").read_text(encoding="utf-8"))

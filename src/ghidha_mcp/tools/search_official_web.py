@@ -24,7 +24,7 @@ def register(mcp: MCPServer, tools: ToolContext) -> None:
             Field(
                 min_length=1,
                 max_length=8,
-                description="Topic words, e.g. ['chilled dairy', 'import']. No names or IDs.",
+                description="Topic words of 1 to 4 words each, e.g. ['chilled dairy', 'import']. No names or IDs.",
             ),
         ],
         jurisdictions: Annotated[list[Jurisdiction], Field(min_length=1, description="Countries to search in")],

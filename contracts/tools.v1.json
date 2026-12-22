@@ -23,7 +23,7 @@
         },
         "properties": {
           "keywords": {
-            "description": "Topic words, e.g. ['chilled dairy', 'import']. No names or IDs.",
+            "description": "Topic words of 1 to 4 words each, e.g. ['chilled dairy', 'import']. No names or IDs.",
             "items": {
               "type": "string"
             },

@@ -206,10 +206,12 @@ async def test_pages_without_rules_are_not_watched(services) -> None:
     assert not any("AboutUs" in s.url for s in await services.watch._watchable([]))
 
 
-@pytest.mark.parametrize("key", ["KW:operative_regulation", "kw-profile:legal_framework.operative_regulation"])
+@pytest.mark.parametrize(
+    "key", ["KW:operative_regulation", "KW-operative_regulation#1", "kw-profile:legal_framework.operative_regulation"]
+)
 async def test_a_shortened_citation_key_finds_the_same_pages(services, key) -> None:
     full = await services.watch.freshness("KW-PROFILE:legal_framework.operative_regulation#1", person())
     short = await services.watch.freshness(key, person())
     assert [p.url for p in short.pages] == [p.url for p in full.pages]
-    with pytest.raises(NotFound):
+    with pytest.raises(NotFound, match="KW-PROFILE:halal_requirements"):  # the answer lists keys that exist
         await services.watch.freshness("KW:article64_fine", person())

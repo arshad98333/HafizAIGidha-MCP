@@ -2,7 +2,17 @@ import pytest
 
 from ghidha_mcp.demo import AFTER, BEFORE
 from ghidha_mcp.errors import InvalidInput
-from ghidha_mcp.text import check_keywords, comparable, fence, find_injection, looks_truncated, make_diff, web_key
+from ghidha_mcp.text import (
+    check_keywords,
+    comparable,
+    fence,
+    find_injection,
+    looks_truncated,
+    make_diff,
+    quotes,
+    quotes_edit,
+    web_key,
+)
 
 
 def test_layout_noise_is_not_a_change() -> None:
@@ -92,6 +102,18 @@ def test_web_key_depends_on_page_and_text() -> None:
     ],
 )
 def test_quotes_match_words_not_layout_and_never_loosen_numbers(text, quote, found) -> None:
-    from ghidha_mcp.text import quotes
 
     assert quotes(text, quote) is found
+
+
+def test_evidence_may_hold_the_old_and_the_new_wording() -> None:
+    lines = ["Labels in Arabic; other languages may be added.", "Labels in Arabic; other languages shall be added."]
+    assert quotes_edit(lines, "other languages may be added.; other languages shall be added.")
+    assert not quotes_edit(lines, "other languages may be added; other languages must be removed")
+    assert not quotes_edit(lines, "other languages may be removed")
+
+
+def test_an_arabic_quote_may_leave_out_a_joined_letter_and_nothing_else() -> None:
+    page = "نظام الغذاء الصادر بالمرسوم الملكي رقم م/1 يتكون من 45 مادة"
+    assert quotes(page, "المرسوم الملكي رقم م/1")
+    assert not quotes(page, "المرسوم الملكي رقم م/2") and not quotes(page, "رسوم الملكي رقم")
