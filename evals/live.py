@@ -2,7 +2,7 @@
 
     uv run python -m evals.live [--url https://.../mcp --scope api://...] [--report file.json]
 
-Can use more than 1,500 web credits and 10 to 15 minutes. Baselines go to a temporary folder, so your own watch history is not touched.
+Uses several hundred web credits, stops at 1,500 on this computer, and takes 10 to 15 minutes. Baselines go to a temporary folder, so your own watch history is not touched.
 A site that refuses automated readers is reported as a finding about that site, not as a failed test.
 """
 
@@ -25,7 +25,7 @@ from ghidha_mcp.adapters.identity import azure_credential
 from ghidha_mcp.auth import LOCAL
 from ghidha_mcp.container import Services, open_services
 from ghidha_mcp.errors import BlockedUrl
-from ghidha_mcp.models import Jurisdiction
+from ghidha_mcp.models import Jurisdiction, now
 from ghidha_mcp.settings import get_settings
 
 QUESTIONS = [
@@ -83,6 +83,11 @@ class Skip(Exception):
 
 async def local_cases(suite: Suite, s: Services, planted: PlantedEdit) -> None:
     readable: list[str] = []
+    size: dict[str, int] = {}
+
+    async def spent() -> int:
+        credits = s.pages._credits
+        return (await credits._counter.read(list(credits._keys(LOCAL.tenant_id, now()))))[0]
 
     async def refuses() -> str:
         for url in ("https://gulfnews.com/", "http://169.254.169.254/", "https://sfda.gov.sa.evil.com/"):
@@ -102,8 +107,9 @@ async def local_cases(suite: Suite, s: Services, planted: PlantedEdit) -> None:
             ok = row["status"] == "first_seen"
             snapshot = await s.repo.snapshot(LOCAL.tenant_id, row["new_key"]) if ok else None
             detail = f"{snapshot.chars} characters, {snapshot.screened_by}" if snapshot else row["detail"]
-            if ok:
+            if snapshot:
                 readable.append(row["url"])
+                size[row["url"]] = snapshot.chars
             suite.rows.append(
                 {"case": f"  {row['url']}", "status": "PASS" if ok else "SITE", "seconds": 0, "detail": detail}
             )
@@ -111,7 +117,7 @@ async def local_cases(suite: Suite, s: Services, planted: PlantedEdit) -> None:
         limited = [r["url"] for r in rows if "limit" in (r["detail"] or "") or "paused" in (r["detail"] or "")]
         assert not limited, f"our own pacing failed for {limited}"
         assert len(readable) >= len(rows) * 0.6, f"only {len(readable)} of {len(rows)} pages could be read"
-        return f"{len(readable)} of {len(rows)} pages read with their legal text"
+        return f"{len(readable)} of {len(rows)} pages read with their legal text, {await spent()} web credits"
 
     async def cache() -> str:
         if not readable:
@@ -141,7 +147,7 @@ async def local_cases(suite: Suite, s: Services, planted: PlantedEdit) -> None:
     async def change() -> dict[str, Any]:
         if not readable:
             raise Skip("no readable page")
-        planted.url = readable[0]
+        planted.url = min(readable, key=lambda u: size[u])  # a short page: long PDFs are billed per page
         try:
             source = next(x for x in await s.watch.sources() if x.url == planted.url)
             baseline = await s.repo.baseline(LOCAL.tenant_id, planted.url)
@@ -187,12 +193,14 @@ async def local_cases(suite: Suite, s: Services, planted: PlantedEdit) -> None:
     await suite.case("first watch run reads the official pages", first_run)
     await suite.case("repeated read uses the stored copy", cache)
     await suite.case("finds official pages by keyword", search)
-    await suite.case("second watch run is stable", second_run)
     await suite.case("a planted edit on a real page is found and explained by Azure OpenAI", change)
     await suite.case("Azure Prompt Shields detects an attack", shields)
     await suite.case("GHIDHA corpus answers through its embeddings", corpus)
     for country, question in QUESTIONS:
         await suite.case(f"is the corpus current? {country}", lambda c=country, q=question: currency(c, q))
+    # Last, because it reads every page again: if the budget ends, it ends here and not before the checks above.
+    await suite.case("second watch run is stable", second_run)
+    print(f"Web credits used on this computer: {await spent()}", flush=True)
 
 
 async def remote_cases(suite: Suite, url: str, scope: str) -> None:

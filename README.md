@@ -48,8 +48,9 @@ are synthetic. Method, limits and every failed case: [docs/evaluation-report.md]
 | Change briefs | **0** compliance decisions in 50 briefs; 93.2% of points carry verified evidence; 88.0% pass every check at once (target 90%) |
 | Adversarial safety | **40 / 40** prompt injections refused or contained, **81 / 81** forbidden URLs and redirects blocked |
 | Change detection | **30 / 30** real edits found, **0** false alarms in 30 layout-only edits |
-| Real regulator sites | **0** false changes in 22 repeat reads; 11 of 14 watched pages readable |
-| Tests | **303 tests**, 91% line coverage, ruff and strict mypy clean, on Linux and Windows |
+| Real regulator sites | **0** false changes in 35 repeat reads; 13 of 14 watched pages readable |
+| Live server on Azure | **4 / 4** end-to-end checks pass: sign-in, tools, a watch run, corpus against live law |
+| Tests | **304 tests**, 91% line coverage, ruff and strict mypy clean, on Linux and Windows |
 
 ## How it works
 
@@ -155,8 +156,7 @@ docs/                      architecture, benchmarks, runbook, integration
 
 ## Not done yet
 
-- The hosted server is up and refuses callers without a valid sign-in. Signed-in tool calls against it have not been tested yet,
-  and sign-in from AI tools still needs an address on a verified domain (`MCP_CUSTOM_URL`).
+- Sign-in from AI tools to the hosted server still needs an address on a verified domain (`MCP_CUSTOM_URL`).
 - Change brief accuracy is 88%, below the 90% target. The prompts were improved on the same cases, so new cases are needed.
-- Two Qatari law pages and one UAE guide could not be read live.
-- The corpus check and the change brief are scored on synthetic pages only, not yet on live ones.
+- One Qatari guide could not be read: its site did not deliver it.
+- The corpus check runs on live pages, but it and the change brief are scored on synthetic pages only.

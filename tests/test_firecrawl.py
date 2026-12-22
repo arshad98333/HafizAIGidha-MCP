@@ -8,6 +8,7 @@ import pytest
 from ghidha_mcp.adapters import firecrawl
 from ghidha_mcp.adapters.firecrawl import Breaker, FirecrawlClient
 from ghidha_mcp.errors import PageUnusable, PromptInjection, WebUnavailable
+from ghidha_mcp.settings import Settings
 
 OK = {
     "success": True,
@@ -136,3 +137,8 @@ async def test_search_is_limited_to_the_given_hosts() -> None:
     body = json.loads(seen[0].content)
     assert body["includeDomains"] == ["sfda.gov.sa"] and body["limit"] == 5 and "scrapeOptions" not in body
     assert found.credits == 3 and found.hits[0].url == "u"
+
+
+def test_public_law_pages_are_read_without_the_redaction_charge() -> None:
+    client = FirecrawlClient(None, None, redact_pii=Settings().firecrawl_redact_pii)  # type: ignore[arg-type]
+    assert client.scrape_estimate() == 5 and client.scrape_estimate({"numPages": 30}) == 35

@@ -32,7 +32,7 @@ class Settings(BaseSettings):
         default=None, validation_alias=AliasChoices("MCP_FIRECRAWL_API_KEY", "FIRECRAWL_API_KEY", "FIRECRAWL_API")
     )
     firecrawl_check_prompt_injection: bool = True
-    firecrawl_redact_pii: bool = True
+    firecrawl_redact_pii: bool = False  # 4 more credits per page and PDF page; the sources are public law
     # What the Firecrawl plan allows. These fit the Free plan; raise them with a paid one.
     firecrawl_requests_per_minute: int = Field(default=10, ge=1)
     firecrawl_at_once: int = Field(default=2, ge=1)
