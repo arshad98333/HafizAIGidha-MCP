@@ -1,0 +1,15 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+.azure/
+# generated
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+dist/
+deploy-logs/

@@ -1,0 +1,30 @@
+<policies>
+  <inbound>
+    <base />
+    <validate-azure-ad-token tenant-id="{{mcp-tenant-id}}" header-name="Authorization" failed-validation-httpcode="401" failed-validation-error-message="Sign in first." output-token-variable-name="jwt">
+      <audiences>
+        <audience>{{mcp-client-id}}</audience>
+      </audiences>
+    </validate-azure-ad-token>
+    <rate-limit-by-key calls="{{mcp-calls-per-minute}}" renewal-period="60" counter-key="@{
+      var jwt = (Jwt)context.Variables["jwt"];
+      return jwt.Claims.GetValueOrDefault("oid", "none") + "|" + jwt.Claims.GetValueOrDefault("azp", "none");
+    }" remaining-calls-header-name="x-ratelimit-remaining" retry-after-header-name="Retry-After" />
+  </inbound>
+  <backend>
+    <forward-request timeout="230" follow-redirects="false" />
+  </backend>
+  <outbound>
+    <base />
+  </outbound>
+  <on-error>
+    <base />
+    <choose>
+      <when condition="@(context.Response.StatusCode == 401)">
+        <set-header name="WWW-Authenticate" exists-action="override">
+          <value>Bearer resource_metadata="{{mcp-metadata-url}}"</value>
+        </set-header>
+      </when>
+    </choose>
+  </on-error>
+</policies>

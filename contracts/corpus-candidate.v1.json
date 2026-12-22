@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "corpus-candidate.v1",
+  "$defs": {
+    "Jurisdiction": {
+      "enum": [
+        "AE",
+        "SA",
+        "QA",
+        "KW",
+        "OM",
+        "BH",
+        "GSO"
+      ],
+      "title": "Jurisdiction",
+      "type": "string"
+    },
+    "Reporter": {
+      "properties": {
+        "tenant_id": {
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "user_id": {
+          "title": "User Id",
+          "type": "string"
+        },
+        "client_id": {
+          "title": "Client Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "user_id",
+        "client_id"
+      ],
+      "title": "Reporter",
+      "type": "object"
+    },
+    "Version": {
+      "properties": {
+        "web_key": {
+          "title": "Web Key",
+          "type": "string"
+        },
+        "content_hash": {
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "fetched_at": {
+          "format": "date-time",
+          "title": "Fetched At",
+          "type": "string"
+        },
+        "snapshot_uri": {
+          "title": "Snapshot Uri",
+          "type": "string"
+        }
+      },
+      "required": [
+        "web_key",
+        "content_hash",
+        "fetched_at",
+        "snapshot_uri"
+      ],
+      "title": "Version",
+      "type": "object"
+    }
+  },
+  "description": "Contract `corpus-candidate.v1` (contracts/corpus-candidate.v1.json). Changing it means a v2.",
+  "properties": {
+    "schema_version": {
+      "const": "corpus-candidate.v1",
+      "default": "corpus-candidate.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "idempotency_key": {
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "trust": {
+      "const": "UNVERIFIED_WEB",
+      "default": "UNVERIFIED_WEB",
+      "title": "Trust",
+      "type": "string"
+    },
+    "url": {
+      "title": "Url",
+      "type": "string"
+    },
+    "final_url": {
+      "title": "Final Url",
+      "type": "string"
+    },
+    "tier": {
+      "const": "A",
+      "default": "A",
+      "title": "Tier",
+      "type": "string"
+    },
+    "jurisdiction": {
+      "$ref": "#/$defs/Jurisdiction"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "citation_keys": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Citation Keys",
+      "type": "array"
+    },
+    "previous": {
+      "$ref": "#/$defs/Version"
+    },
+    "current": {
+      "$ref": "#/$defs/Version"
+    },
+    "diff": {
+      "title": "Diff",
+      "type": "string"
+    },
+    "reported_by": {
+      "$ref": "#/$defs/Reporter"
+    },
+    "reported_at": {
+      "format": "date-time",
+      "title": "Reported At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "idempotency_key",
+    "url",
+    "final_url",
+    "jurisdiction",
+    "title",
+    "citation_keys",
+    "previous",
+    "current",
+    "diff",
+    "reported_by",
+    "reported_at"
+  ],
+  "title": "CorpusCandidate",
+  "type": "object"
+}

@@ -1,0 +1,37 @@
+# What ghidha-mcp reads from GHIDHA. GHIDHA owns this endpoint; until it exists, ghidha-mcp uses the
+# packaged copy of corpus 2026.12.21 (src/ghidha_mcp/config/sources.seed.json).
+openapi: 3.1.0
+info: { title: GHIDHA corpus sources, version: "1" }
+paths:
+  /v1/corpus/sources:
+    get:
+      summary: Official pages behind each corpus citation key
+      security: [ { entra: [ Corpus.Sources.Read ] } ]
+      responses:
+        "200":
+          description: Current corpus version
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ corpus_version, sources ]
+                properties:
+                  corpus_version: { type: string }
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                      required: [ url, jurisdiction ]
+                      properties:
+                        url: { type: string, format: uri }
+                        jurisdiction: { enum: [ AE, SA, QA, KW, OM, BH, GSO ] }
+                        citation_keys: { type: array, items: { type: string } }
+              example:
+                corpus_version: "2026.12.21"
+                sources:
+                  - url: https://www.sfda.gov.sa/en/regulations
+                    jurisdiction: SA
+                    citation_keys: [ "SA-PROFILE:legal_framework#2" ]
+components:
+  securitySchemes:
+    entra: { type: openIdConnect, openIdConnectUrl: "https://login.microsoftonline.com/{tenant}/v2.0/.well-known/openid-configuration" }

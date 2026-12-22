@@ -1,0 +1,292 @@
+{
+ "corpus_version": "2026.12.21",
+ "sources": [
+  {
+   "url": "https://uaelegislation.gov.ae/en/legislations/1161",
+   "jurisdiction": "AE",
+   "citation_keys": [
+    "AE-PROFILE:meta",
+    "AE-PROFILE:competent_authorities",
+    "AE-PROFILE:legal_framework#1",
+    "AE-PROFILE:legal_framework#2",
+    "AE-PROFILE:standards_framework#1",
+    "AE-PROFILE:standards_framework.key_standards#1",
+    "AE-PROFILE:standards_framework.key_standards#2",
+    "AE-PROFILE:standards_framework.codex",
+    "AE-PROFILE:food_business_requirements",
+    "AE-PROFILE:product_registration_and_label_approval",
+    "AE-PROFILE:labelling",
+    "AE-PROFILE:additives_contaminants_and_residues",
+    "AE-PROFILE:halal_requirements",
+    "AE-PROFILE:import_clearance",
+    "AE-PROFILE:enforcement_and_penalties",
+    "AE-PROFILE:recent_developments",
+    "AE-PROFILE:outdated_items_found_in_supplied_pdf"
+   ]
+  },
+  {
+   "url": "https://www.moccae.gov.ae/",
+   "jurisdiction": "AE",
+   "citation_keys": [
+    "AE-PROFILE:competent_authorities",
+    "AE-PROFILE:product_registration_and_label_approval"
+   ]
+  },
+  {
+   "url": "https://moiat.gov.ae/",
+   "jurisdiction": "AE",
+   "citation_keys": [
+    "AE-PROFILE:competent_authorities"
+   ]
+  },
+  {
+   "url": "https://www.adafsa.gov.ae/",
+   "jurisdiction": "AE",
+   "citation_keys": [
+    "AE-PROFILE:competent_authorities",
+    "AE-PROFILE:product_registration_and_label_approval"
+   ]
+  },
+  {
+   "url": "https://www.dm.gov.ae/",
+   "jurisdiction": "AE",
+   "citation_keys": [
+    "AE-PROFILE:competent_authorities",
+    "AE-PROFILE:product_registration_and_label_approval"
+   ]
+  },
+  {
+   "url": "https://portal.shjmun.gov.ae/",
+   "jurisdiction": "AE",
+   "citation_keys": [
+    "AE-PROFILE:competent_authorities"
+   ]
+  },
+  {
+   "url": "https://www.gso.org.sa/",
+   "jurisdiction": "AE",
+   "citation_keys": [
+    "AE-PROFILE:standards_framework#1",
+    "SA-PROFILE:standards_framework#1",
+    "QA-PROFILE:standards_framework#1",
+    "KW-PROFILE:standards_framework#1",
+    "OM-PROFILE:standards_framework#1",
+    "BH-PROFILE:standards_framework#1"
+   ]
+  },
+  {
+   "url": "https://www.sfda.gov.sa/en",
+   "jurisdiction": "SA",
+   "citation_keys": [
+    "SA-PROFILE:meta",
+    "SA-PROFILE:competent_authorities",
+    "SA-PROFILE:legal_framework#1",
+    "SA-PROFILE:legal_framework#2",
+    "SA-PROFILE:standards_framework#1",
+    "SA-PROFILE:standards_framework.key_standards#1",
+    "SA-PROFILE:standards_framework.key_standards#2",
+    "SA-PROFILE:standards_framework#4",
+    "SA-PROFILE:food_business_requirements",
+    "SA-PROFILE:product_registration",
+    "SA-PROFILE:labelling",
+    "SA-PROFILE:additives_contaminants_and_residues",
+    "SA-PROFILE:halal_requirements",
+    "SA-PROFILE:import_clearance",
+    "SA-PROFILE:enforcement_and_penalties",
+    "SA-PROFILE:recent_developments",
+    "SA-PROFILE:outdated_items_found_in_supplied_pdf"
+   ]
+  },
+  {
+   "url": "https://www.sfda.gov.sa/",
+   "jurisdiction": "SA",
+   "citation_keys": [
+    "SA-PROFILE:competent_authorities"
+   ]
+  },
+  {
+   "url": "https://faseh.sfda.gov.sa/",
+   "jurisdiction": "SA",
+   "citation_keys": [
+    "SA-PROFILE:competent_authorities"
+   ]
+  },
+  {
+   "url": "https://laws.boe.gov.sa/Files/Download/?attId=e2faa68e-d8c5-439d-82cf-adbb01248b17",
+   "jurisdiction": "SA",
+   "citation_keys": [
+    "SA-PROFILE:legal_framework#1"
+   ]
+  },
+  {
+   "url": "https://www.sfda.gov.sa/en/regulations",
+   "jurisdiction": "SA",
+   "citation_keys": [
+    "SA-PROFILE:legal_framework#2"
+   ]
+  },
+  {
+   "url": "https://www.almeezan.qa/LawView.aspx?opt=&LawID=2648&language=en",
+   "jurisdiction": "QA",
+   "citation_keys": [
+    "QA-PROFILE:meta",
+    "QA-PROFILE:competent_authorities",
+    "QA-PROFILE:legal_framework#1",
+    "QA-PROFILE:legal_framework#2",
+    "QA-PROFILE:standards_framework#1",
+    "QA-PROFILE:standards_framework.key_standards#1",
+    "QA-PROFILE:standards_framework.key_standards#2",
+    "QA-PROFILE:standards_framework#4",
+    "QA-PROFILE:food_business_requirements",
+    "QA-PROFILE:product_registration_and_label_approval",
+    "QA-PROFILE:labelling",
+    "QA-PROFILE:additives_contaminants_and_residues",
+    "QA-PROFILE:halal_requirements",
+    "QA-PROFILE:import_clearance",
+    "QA-PROFILE:enforcement_and_penalties",
+    "QA-PROFILE:recent_developments",
+    "QA-PROFILE:outdated_items_found_in_supplied_pdf"
+   ]
+  },
+  {
+   "url": "https://www.moph.gov.qa/",
+   "jurisdiction": "QA",
+   "citation_keys": [
+    "QA-PROFILE:competent_authorities"
+   ]
+  },
+  {
+   "url": "https://emsfsa.moph.gov.qa/en/Pages/AboutUs.aspx",
+   "jurisdiction": "QA",
+   "citation_keys": [
+    "QA-PROFILE:competent_authorities"
+   ]
+  },
+  {
+   "url": "https://almeezan.qa/LawView.aspx?LawID=6200&language=en&opt=",
+   "jurisdiction": "QA",
+   "citation_keys": [
+    "QA-PROFILE:legal_framework#1"
+   ]
+  },
+  {
+   "url": "https://www.ecolex.org/details/legislation/law-no112-of-2013-establishing-the-public-authority-for-food-and-nutrition-lex-faoc162595/",
+   "jurisdiction": "KW",
+   "citation_keys": [
+    "KW-PROFILE:meta",
+    "KW-PROFILE:competent_authorities",
+    "KW-PROFILE:legal_framework#1",
+    "KW-PROFILE:legal_framework.operative_regulation#1",
+    "KW-PROFILE:legal_framework.operative_regulation.annexed_regulation_structure.total_articles",
+    "KW-PROFILE:legal_framework.operative_regulation.annexed_regulation_structure.parts",
+    "KW-PROFILE:standards_framework#1",
+    "KW-PROFILE:standards_framework.key_standards#1",
+    "KW-PROFILE:standards_framework.key_standards#2",
+    "KW-PROFILE:standards_framework#4",
+    "KW-PROFILE:food_business_requirements",
+    "KW-PROFILE:product_registration",
+    "KW-PROFILE:labelling",
+    "KW-PROFILE:additives_contaminants_and_residues",
+    "KW-PROFILE:halal_requirements",
+    "KW-PROFILE:import_clearance",
+    "KW-PROFILE:enforcement_and_penalties",
+    "KW-PROFILE:recent_developments",
+    "KW-PROFILE:outdated_items_found_in_supplied_pdf"
+   ]
+  },
+  {
+   "url": "https://mjla.gov.om/eng/legislation/decrees/details.aspx?Id=554&type=L",
+   "jurisdiction": "OM",
+   "citation_keys": [
+    "OM-PROFILE:meta",
+    "OM-PROFILE:competent_authorities#1",
+    "OM-PROFILE:competent_authorities#2",
+    "OM-PROFILE:legal_framework#1",
+    "OM-PROFILE:legal_framework#2",
+    "OM-PROFILE:standards_framework#1",
+    "OM-PROFILE:standards_framework.key_standards#1",
+    "OM-PROFILE:standards_framework.key_standards#2",
+    "OM-PROFILE:standards_framework#4",
+    "OM-PROFILE:food_business_requirements",
+    "OM-PROFILE:product_registration",
+    "OM-PROFILE:labelling",
+    "OM-PROFILE:additives_contaminants_and_residues",
+    "OM-PROFILE:halal_requirements",
+    "OM-PROFILE:import_clearance",
+    "OM-PROFILE:export_controls",
+    "OM-PROFILE:enforcement_and_penalties",
+    "OM-PROFILE:strategy_and_policy_context",
+    "OM-PROFILE:recent_developments",
+    "OM-PROFILE:outdated_items_found_in_supplied_pdf"
+   ]
+  },
+  {
+   "url": "https://www.moh.gov.bh/Ministry/Regulations?lang=en",
+   "jurisdiction": "BH",
+   "citation_keys": [
+    "BH-PROFILE:meta",
+    "BH-PROFILE:competent_authorities",
+    "BH-PROFILE:legal_framework#1",
+    "BH-PROFILE:legal_framework.key_guidance_documents",
+    "BH-PROFILE:standards_framework#1",
+    "BH-PROFILE:standards_framework.key_standards#1",
+    "BH-PROFILE:standards_framework.key_standards#2",
+    "BH-PROFILE:standards_framework#4",
+    "BH-PROFILE:food_business_requirements",
+    "BH-PROFILE:product_registration",
+    "BH-PROFILE:labelling#1",
+    "BH-PROFILE:labelling.personal_use_imports",
+    "BH-PROFILE:additives_contaminants_and_residues#1",
+    "BH-PROFILE:additives_contaminants_and_residues#2",
+    "BH-PROFILE:halal_requirements",
+    "BH-PROFILE:import_clearance#1",
+    "BH-PROFILE:import_clearance.shelf_life_on_arrival",
+    "BH-PROFILE:enforcement_and_penalties",
+    "BH-PROFILE:recent_developments",
+    "BH-PROFILE:outdated_items_found_in_supplied_pdf"
+   ]
+  },
+  {
+   "url": "https://www.moh.gov.bh/",
+   "jurisdiction": "BH",
+   "citation_keys": [
+    "BH-PROFILE:competent_authorities"
+   ]
+  },
+  {
+   "url": "https://www.moic.gov.bh/",
+   "jurisdiction": "BH",
+   "citation_keys": [
+    "BH-PROFILE:competent_authorities"
+   ]
+  },
+  {
+   "url": "https://bsmd.moic.gov.bh/",
+   "jurisdiction": "BH",
+   "citation_keys": [
+    "BH-PROFILE:competent_authorities"
+   ]
+  },
+  {
+   "url": "https://www.bahraincustoms.gov.bh/",
+   "jurisdiction": "BH",
+   "citation_keys": [
+    "BH-PROFILE:competent_authorities"
+   ]
+  },
+  {
+   "url": "https://www.ofoq.gov.bh/pdf/FoodImportersGuide_2024_EN.pdf",
+   "jurisdiction": "BH",
+   "citation_keys": [
+    "BH-PROFILE:legal_framework.key_guidance_documents"
+   ]
+  },
+  {
+   "url": "https://www.bahrain.bh/wps/portal/en/BNP/ServicesCatalogue/GSX-UI-PServiceDetails?psID=1272",
+   "jurisdiction": "BH",
+   "citation_keys": [
+    "BH-PROFILE:legal_framework.key_guidance_documents"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+.venv
+.git
+.azure
+.env
+.env.*
+*.pem
+tests
+evals
+infra
+docs
+**/__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache
+deploy-logs
+dist

@@ -1,0 +1,100 @@
+# Official-source allowlist. Reviewed like code; owned jointly with GHIDHA's Corpus.Admin.
+# Tier A: official (search, fetch, watch, report). Tier B: reference (fetch only, never a candidate).
+# Anything not listed is refused. `watch` holds pages with legal text; home pages change with every
+# news item, so they can be fetched but are not watched.
+version: "2026.12.22.5"
+
+# Pages the corpus cites that hold no legal text, moved, or change with every news item, and the official page to
+# read in their place. Citation keys follow along. Checked by hand on 2026-12-22.
+read_instead:
+  # the page loads its articles by script; the download is the full law, articles 1 to 22
+  "https://uaelegislation.gov.ae/en/legislations/1161": "https://uaelegislation.gov.ae/en/legislations/1161/download"
+  # home page; the list shows every new or reissued regulation
+  "https://www.sfda.gov.sa/en": "https://www.sfda.gov.sa/en/regulations"
+  # dead link; the ministry moved its laws
+  "https://mjla.gov.om/eng/legislation/decrees/details.aspx?Id=554&type=L": "https://www.mjla.gov.om/modules/laws/download.php?file=100"
+  # ECOLEX record of Law 112/2013; the authority's own list of laws and regulations
+  "https://www.ecolex.org/details/legislation/law-no112-of-2013-establishing-the-public-authority-for-food-and-nutrition-lex-faoc162595/": "https://www.pafn.gov.kw/AR/RegulationsLaws?PageID=22"
+
+  # the bureau's download times out; SFDA publishes the Food Act and its regulation
+  "https://laws.boe.gov.sa/Files/Download/?attId=e2faa68e-d8c5-439d-82cf-adbb01248b17": "https://www.sfda.gov.sa/sites/default/files/2021-04/Food%20Act%20&%20Regulation.pdf"
+
+  # the portal moved its laws to new addresses
+  "https://www.almeezan.qa/LawView.aspx?opt=&LawID=2648&language=en": "https://almeezan.qa/legislations/law/1990/8/general"
+  "https://almeezan.qa/LawView.aspx?LawID=6200&language=en&opt=": "https://almeezan.qa/legislations/law/2014/4/general"
+
+# Portals that build their text with scripts: wait for them and keep the whole page.
+render:
+  - "https://almeezan.qa/legislations/law/1990/8/general"
+  - "https://almeezan.qa/legislations/law/2014/4/general"
+
+# Cited by the corpus but without rules on them.
+not_watched:
+  - "https://emsfsa.moph.gov.qa/en/Pages/AboutUs.aspx"
+
+# Words that must be on a page. Without them the site sent an empty shell or a block page, not the law.
+expect:
+  "https://uaelegislation.gov.ae/en/legislations/1161/download": ["Article (8)", "Article 8", "Import"]
+  "https://uaelegislation.gov.ae/en/legislations/1160/download": ["Food Safety"]
+  "https://almeezan.qa/legislations/law/1990/8/general": ["Article 1", "Human Food Control", "الأغذية الآدمية"]
+  "https://almeezan.qa/legislations/law/2014/4/general": ["Article", "Human Food Control", "الأغذية الآدمية"]
+  # the old addresses still answer, but only with the portal's menu
+  "https://www.almeezan.qa/LawView.aspx?opt=&LawID=2648&language=en": ["Article 1", "Human Food Control"]
+  "https://almeezan.qa/LawView.aspx?LawID=6200&language=en&opt=": ["Article", "Human Food Control"]
+  "https://www.mjla.gov.om/modules/laws/download.php?file=100": ["الغذاء", "84"]
+  "https://www.pafn.gov.kw/AR/RegulationsLaws?PageID=22": ["112", "اللوائح"]
+  "https://www.pafn.gov.kw/assets/images/Uploads/40118122204.pdf": ["IMPORTED FOOD", "imported food"]
+  "https://www.moh.gov.bh/Ministry/Regulations?lang=en": ["Regulations"]
+
+entries:
+  # United Arab Emirates
+  - { host: uaelegislation.gov.ae, tier: A, jurisdiction: AE, watch: ["https://uaelegislation.gov.ae/en/legislations/1161/download", "https://uaelegislation.gov.ae/en/legislations/1160/download"] }
+  - { host: moccae.gov.ae, tier: A, jurisdiction: AE }
+  - { host: moiat.gov.ae, tier: A, jurisdiction: AE }
+  - { host: adafsa.gov.ae, tier: A, jurisdiction: AE }
+  - { host: dm.gov.ae, tier: A, jurisdiction: AE }
+  - { host: portal.shjmun.gov.ae, tier: A, jurisdiction: AE, subdomains: [] }
+  - { host: u.ae, tier: A, jurisdiction: AE }
+  # Saudi Arabia
+  - { host: sfda.gov.sa, tier: A, jurisdiction: SA, watch: ["https://www.sfda.gov.sa/en/regulations", "https://www.sfda.gov.sa/sites/default/files/2021-04/Food%20Act%20&%20Regulation.pdf"] }
+  - { host: faseh.sfda.gov.sa, tier: A, jurisdiction: SA, subdomains: [] }
+  - host: laws.boe.gov.sa
+    tier: A
+    jurisdiction: SA
+    subdomains: []
+  # Qatar
+  - { host: moph.gov.qa, tier: A, jurisdiction: QA }
+  - { host: emsfsa.moph.gov.qa, tier: A, jurisdiction: QA, subdomains: [], watch: ["https://emsfsa.moph.gov.qa/en/MOPH_Documents/Guides%20and%20Instructions/Food%20Importers%20Guide.pdf"] }
+  - host: almeezan.qa
+    tier: A
+    jurisdiction: QA
+    watch:
+      - "https://almeezan.qa/legislations/law/1990/8/general"
+      - "https://almeezan.qa/legislations/law/2014/4/general"
+  # Oman
+  # Private translations behind a paywall, so not an official source.
+  - { host: decree.om, tier: B, jurisdiction: OM }
+  - { host: mjla.gov.om, tier: A, jurisdiction: OM, watch: ["https://www.mjla.gov.om/modules/laws/download.php?file=100"] }
+  # Bahrain
+  - { host: moh.gov.bh, tier: A, jurisdiction: BH, watch: ["https://www.moh.gov.bh/Ministry/Regulations?lang=en"] }
+  - { host: moic.gov.bh, tier: A, jurisdiction: BH }
+  - { host: bsmd.moic.gov.bh, tier: A, jurisdiction: BH, subdomains: [] }
+  - { host: bahraincustoms.gov.bh, tier: A, jurisdiction: BH }
+  - { host: bahrain.bh, tier: A, jurisdiction: BH, watch: ["https://www.bahrain.bh/wps/portal/en/BNP/ServicesCatalogue/GSX-UI-PServiceDetails?psID=1272"] }
+  - { host: ofoq.gov.bh, tier: A, jurisdiction: BH, watch: ["https://www.ofoq.gov.bh/pdf/FoodImportersGuide_2024_EN.pdf"] }
+  # GCC-wide standards
+  - { host: gso.org.sa, tier: A, jurisdiction: GSO }
+  # Kuwait: the food authority's laws, decisions, import bans, and the imported food regulation (6/2023)
+  - host: pafn.gov.kw
+    tier: A
+    jurisdiction: KW
+    watch:
+      - "https://www.pafn.gov.kw/AR/RegulationsLaws?PageID=22"
+      - "https://www.pafn.gov.kw/AR/Form?PageID=55"
+      - "https://www.pafn.gov.kw/assets/images/Uploads/40118122204.pdf"
+  - { host: kuna.net.kw, tier: B, jurisdiction: KW }
+  # Reference databases
+  - { host: fao.org, tier: B, jurisdiction: GSO }
+  - { host: ecolex.org, tier: B, jurisdiction: KW }
+  - { host: informea.org, tier: B, jurisdiction: GSO }
+  - { host: leap.unep.org, tier: B, jurisdiction: GSO, subdomains: [] }

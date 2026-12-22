@@ -1,0 +1,39 @@
+name: ci
+on:
+  pull_request:
+  push: { branches: [ main ] }
+permissions: { contents: read }
+jobs:
+  python:
+    runs-on: ${{ matrix.os }}
+    strategy: { matrix: { os: [ ubuntu-latest, windows-latest ] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run mypy
+      - name: PostgreSQL
+        if: runner.os == 'Linux'
+        run: |
+          docker run -d -p 5432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_USER=ghidha -e POSTGRES_DB=ghidha_mcp postgres:16
+          for i in $(seq 1 30); do pg_isready -h 127.0.0.1 -U ghidha && break; sleep 1; done
+          echo "MCP_TEST_POSTGRES=ghidha@127.0.0.1/ghidha_mcp" >> "$GITHUB_ENV"
+      - name: Tests (contracts, protocol, OAuth, SSRF, both databases)
+        run: uv run pytest --cov=ghidha_mcp --cov-fail-under=85
+      - name: Safety and freshness gates
+        run: uv run python -m evals.suite
+  infrastructure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: az bicep install && az bicep build --file infra/main.bicep
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t ghidha-mcp:ci .
+      - name: The image runs, and refuses to serve the network without sign-in
+        run: |
+          docker run --rm ghidha-mcp:ci ghidha-mcp demo
+          ! docker run --rm -e MCP_HTTP_HOST=0.0.0.0 ghidha-mcp:ci

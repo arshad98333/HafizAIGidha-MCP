@@ -1,0 +1,9 @@
+# Deploy with `uv run python infra/scripts/deploy.py`: it runs azd and the steps azd has no place for.
+name: ghidha-mcp
+infra: { provider: bicep, path: infra, module: main }
+services:
+  mcp:
+    project: .
+    language: docker
+    host: containerapp
+    docker: { path: Dockerfile, remoteBuild: true }
