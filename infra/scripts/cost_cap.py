@@ -86,6 +86,18 @@ class Azure:
             raise deploy.Failed(f"{method} {path.split('?')[0]}: HTTP {r.status_code} {r.text[:300]}")
         return r.json() if r.content else {}
 
+    async def register(self, provider: str) -> None:
+        """A subscription must switch on a service once before its first use. Raw calls do not do that by themselves."""
+        path = f"{self.root}/providers/{provider}"
+        for attempt in range(36):
+            if (await self.call("GET", path, "2021-04-01"))["registrationState"] == "Registered":
+                return
+            if attempt == 0:
+                print(f"Switching on {provider} for this subscription; this can take a few minutes.")
+                await self.call("POST", f"{path}/register", "2021-04-01")
+            await asyncio.sleep(10)
+        raise deploy.Failed(f"{provider} is still being switched on. Run this again in a few minutes.")
+
     async def groups(self, names: list[str]) -> list[str]:
         found = (await self.call("GET", f"{self.root}/resourcegroups", "2024-03-01"))["value"]
         wanted = {n.lower() for n in names}
@@ -226,6 +238,7 @@ async def set_up(az: Azure, groups: list[str], a: argparse.Namespace, location: 
             f"This month already cost {spent:.0f} {a.currency}, so both projects would stop at once. "
             "Add --yes if you want that, or pass a higher --amount."
         )
+    await az.register("Microsoft.Logic")
     await az.call("PUT", f"{az.root}/resourcegroups/{HOME}", "2024-03-01", {"location": location})
     targets = await find_targets(az, groups, await az.workflow())
     flow = await put_workflow(az, location, groups, targets, stop_at)

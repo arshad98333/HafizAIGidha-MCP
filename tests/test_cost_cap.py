@@ -42,6 +42,7 @@ class FakeAzure:
         }
         self.runs: list[dict] = []
         self.spent = 0.0
+        self.logic_apps = "NotRegistered"
 
     def rows(self, group: str, by_type: bool) -> list[list]:
         costs = self.costs[group]
@@ -86,6 +87,13 @@ class FakeAzure:
     def __call__(self, r: httpx.Request) -> httpx.Response:
         path, body = r.url.path, json.loads(r.content) if r.content else None
         ok = lambda x: httpx.Response(200, json=x)  # noqa: E731
+        if path.endswith("/providers/Microsoft.Logic/register"):
+            self.logic_apps = "Registered"
+            return ok({})
+        if path.endswith("/providers/Microsoft.Logic"):
+            return ok({"registrationState": self.logic_apps})
+        if "Microsoft.Logic" in path and r.method == "PUT" and self.logic_apps != "Registered":
+            return httpx.Response(409, json={"error": {"code": "MissingSubscriptionRegistration"}})
         if path.endswith("/resourcegroups"):
             return ok(
                 {"value": [{"name": g.rsplit("/", 1)[-1], "id": g} for g in (G1, G2, f"{SUB}/resourceGroups/other")]}
