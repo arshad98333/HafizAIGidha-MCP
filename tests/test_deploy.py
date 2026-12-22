@@ -159,15 +159,16 @@ def test_server_log_lines_go_to_the_file_and_not_the_screen(tmp_path, capsys) ->
     assert "noise" in path.read_text(encoding="utf-8").splitlines()[-2]
 
 
-@pytest.mark.parametrize(("errors", "calls", "ok"), [(1, 2, True), (3, 3, False)])
-def test_azure_internal_errors_are_tried_again(monkeypatch, errors, calls, ok) -> None:
+@pytest.mark.parametrize(("errors", "calls", "ok"), [(1, 2, True), (5, 5, False)])
+@pytest.mark.parametrize("reason", deploy.PASSING)
+def test_errors_of_azure_that_pass_are_tried_again(monkeypatch, errors, calls, ok, reason) -> None:
     seen: list[tuple[str, ...]] = []
 
     def run(_, *command, **__) -> str:
         seen.append(command)
         if len(seen) <= errors:
             exc = deploy.Failed("azd provision failed")
-            exc.output = "InternalServerError: An unexpected error occured"
+            exc.output = f"{reason}: Cannot complete operation"
             raise exc
         return ""
 

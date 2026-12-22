@@ -144,22 +144,26 @@ def run(log: Log, *command: str, check: bool = True, quiet: bool = False) -> str
     return "".join(lines) if code == 0 else ""
 
 
-def provision(log: Log, env: str, attempts: int = 3) -> None:
-    """Azure sometimes fails by itself with InternalServerError. What was created stays, so trying again is quick."""
+# Azure's own faults, and a new database that still refuses changes. What was created stays, so trying again is quick.
+PASSING = ("InternalServerError", "ServerIsBusy")
+
+
+def provision(log: Log, env: str, attempts: int = 5) -> None:
     for left in reversed(range(attempts)):
         try:
             run(log, "azd", "provision", "-e", env, "--no-prompt")
             return
         except Failed as exc:
-            if "InternalServerError" not in exc.output:
+            reason = next((x for x in PASSING if x in exc.output), None)
+            if not reason:
                 raise
             if not left:
                 raise Failed(
-                    f"Azure failed with an internal error {attempts} times. If it is the database, its size may be "
+                    f"Azure answered {reason} {attempts} times. If it is the database, its size may be "
                     "short in this region: run this again with --database-size Standard_B2s (costs more), or try later."
                 ) from exc
-            log("Azure had an internal error. Trying again in one minute.")
-            time.sleep(60)
+            log(f"Azure answered {reason}. This usually passes; trying again in two minutes.")
+            time.sleep(120)
 
 
 def azd_values(log: Log, env: str) -> dict[str, str]:
