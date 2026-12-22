@@ -6,6 +6,7 @@
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)
 ![MCP](https://img.shields.io/badge/protocol-MCP%202026--07--28-0f766e)
 ![Azure keyless](https://img.shields.io/badge/Azure-keyless%20(Entra%20ID)-0078D4)
+[![Live on Azure](https://img.shields.io/badge/live-Azure%20Container%20Apps-2ea44f)](https://ca-mcp-2si4qrb3hjszy.victoriouscoast-5d492d11.uaenorth.azurecontainerapps.io/health)
 
 A compliance officer asks "What changed in Saudi food import rules?" inside Claude, Codex, Cursor, VS Code, Windsurf or
 Gemini CLI. The server re-reads the official pages, shows the exact edit with a summary in English and Arabic, names the
@@ -29,6 +30,17 @@ Or connect every AI tool on your computer with one command. It needs only [uv](h
 ```bash
 uvx --from git+https://github.com/arshad98333/HafizAIGidha-MCP ghidha-mcp install
 ```
+
+**Live on Azure** (UAE North, Container Apps):
+
+| Address | What it shows |
+|---|---|
+| [`/health`](https://ca-mcp-2si4qrb3hjszy.victoriouscoast-5d492d11.uaenorth.azurecontainerapps.io/health) | the running version |
+| [`/ready`](https://ca-mcp-2si4qrb3hjszy.victoriouscoast-5d492d11.uaenorth.azurecontainerapps.io/ready) | database and storage are reachable |
+| [`/.well-known/jwks.json`](https://ca-mcp-2si4qrb3hjszy.victoriouscoast-5d492d11.uaenorth.azurecontainerapps.io/.well-known/jwks.json) | public key that verifies the signed webhooks |
+| `https://ca-mcp-2si4qrb3hjszy.victoriouscoast-5d492d11.uaenorth.azurecontainerapps.io/mcp` | the MCP endpoint; needs an Entra sign-in with an app role, everyone else gets 401 |
+
+To try it without an account, use the install above: it runs the same code on your computer.
 
 ## Results
 
@@ -151,7 +163,8 @@ docs/                      architecture, benchmarks, runbook, integration
 
 ## Not done yet
 
-- No hosted server yet: the deployment is scripted and its Bicep compiles in CI, but it has not run end to end.
+- The hosted server is up and refuses callers without a valid sign-in. Signed-in tool calls against it have not been tested yet,
+  and sign-in from AI tools still needs an address on a verified domain (`MCP_CUSTOM_URL`).
 - Change brief accuracy is 88%, below the 90% target. The prompts were improved on the same cases, so new cases are needed.
 - Two Qatari law pages and one UAE guide could not be read live.
 - The corpus check and the change brief are scored on synthetic pages only, not yet on live ones.
