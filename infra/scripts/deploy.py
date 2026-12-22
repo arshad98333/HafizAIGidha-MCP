@@ -155,8 +155,8 @@ def provision(log: Log, env: str, attempts: int = 3) -> None:
                 raise
             if not left:
                 raise Failed(
-                    f"Azure failed with an internal error {attempts} times. If it is the database, its size may be short "
-                    "in this region: run this again with --database-size Standard_B2s (costs more), or try later."
+                    f"Azure failed with an internal error {attempts} times. If it is the database, its size may be "
+                    "short in this region: run this again with --database-size Standard_B2s (costs more), or try later."
                 ) from exc
             log("Azure had an internal error. Trying again in one minute.")
             time.sleep(60)
