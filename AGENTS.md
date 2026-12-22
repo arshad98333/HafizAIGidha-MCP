@@ -17,6 +17,7 @@ Regulatory change desk for GCC food law. Separate from HAFIZAL-GHIDHA: connected
 - **Known failures raise a `GhidhaError`** whose message tells the calling model what to do next.
 - **stdout belongs to the protocol** in stdio mode. Log to stderr.
 - **Tool names, order and schemas are a contract.** Add a version; never rename in place.
+- **No em dashes** in code, docs or data. A test checks it.
 
 ## Layout
 

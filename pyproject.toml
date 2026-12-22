@@ -1,6 +1,6 @@
 [project]
 name = "ghidha-mcp"
-version = "0.7.2"
+version = "0.8.0"
 description = "Regulatory change desk for GCC food law: an MCP server that watches official regulator websites"
 readme = "README.md"
 requires-python = ">=3.12"

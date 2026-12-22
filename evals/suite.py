@@ -1,4 +1,4 @@
-"""Every evaluation and production metric in one report: docs/evaluation-report.md.
+"""Every evaluation and production metric. With --azure or --production it writes docs/evaluation-report.md.
 
     uv run python -m evals.suite                 # offline: everything but the model
     uv run python -m evals.suite --azure         # also asks the real model, one call per case; no Firecrawl credits
@@ -196,15 +196,16 @@ async def main() -> int:
     rows = [*asked, *case_rows(cases, results, stats), fence_row(), *await service_rows()]
     failed = [f"{c['id']} {c['suite']}: {'; '.join(results[c['id']])}" for c in cases if results.get(c["id"])]
     live = await production.query() if a.production else None
-    report = production.render(rows, failed, rehearsal, live, (DATA / "live_notes.md").read_text(encoding="utf-8"))
-    (ROOT / "docs" / "evaluation-report.md").write_text(report, encoding="utf-8", newline="\n")
+    if a.azure or a.production:  # an offline run must not replace the published model scores
+        report = production.render(rows, failed, rehearsal, live, (DATA / "live_notes.md").read_text(encoding="utf-8"))
+        (ROOT / "docs" / "evaluation-report.md").write_text(report, encoding="utf-8", newline="\n")
     print("\n".join(f"FAIL case {x}"[:400] for x in failed))
     for r in rows:
         print(f"{r.status:<13}{r.metric}: {r.result}  {r.notes}")
     for name, item in rehearsal.items():
         if not item["ok"]:
             print(f"NOT RECORDED {name}: {item['value']}")
-    print(f"\n{len(results) - len(failed)} of {len(results)} cases passed. Wrote docs/evaluation-report.md")
+    print(f"\n{len(results) - len(failed)} of {len(results)} cases passed.")
     return 1 if any(r.status == "FAIL" for r in rows) or not all(i["ok"] for i in rehearsal.values()) else 0
 
 

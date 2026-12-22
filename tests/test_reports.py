@@ -20,7 +20,7 @@ from ghidha_mcp.settings import Settings
 from tests.conftest import URL, person
 
 WHO = person()
-SNIPPET = Path("docs/ghidha-side.md").read_text(encoding="utf-8").split("```python")[1].split("```")[0]
+SNIPPET = Path("docs/integration.md").read_text(encoding="utf-8").split("```python")[1].split("```")[0]
 CONTRACT = json.loads(Path("contracts/corpus-candidate.v1.json").read_text(encoding="utf-8"))
 
 
@@ -152,7 +152,7 @@ async def test_daily_job_reports_a_change_a_person_found_but_did_not_report(desk
 
 
 async def test_the_verification_code_given_to_ghidha_works(desk, monkeypatch) -> None:
-    """Runs the snippet in docs/ghidha-side.md against a real request."""
+    """Runs the snippet in docs/integration.md against a real request."""
     s, reader, ghidha, signer = desk
     await watch_with_change(s, reader, auto=True)
     request = ghidha.requests[0]

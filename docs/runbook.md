@@ -9,9 +9,9 @@
 | `secret-in-logs` | `secrets_scrubbed_total`, then log lines containing `[redacted]` | The value was masked, so nothing leaked to the logs. Find the call that logged it, fix it, and rotate that credential |
 
 **See every metric.** `uv run python infra/scripts/deploy.py --evals` writes `docs/evaluation-report.md` with the last 24 hours
-of the deployed server and the model scores. It uses no web credits. New events take a few minutes to appear.
+of the deployed server and the model scores. The queries are in `evals/production.py`. It uses no web credits. New events take a few minutes to appear.
 
-**Monthly cost limit.** ₹35,000 for GHIDHA and ghidha-mcp together. Every 4 hours a Logic App in `rg-ghidha-cost-cap` adds up
+**Monthly cost limit.** One limit for GHIDHA and ghidha-mcp together, 35,000 INR by default. Every 4 hours a Logic App in `rg-ghidha-cost-cap` adds up
 the month's cost and, from 90% of the limit, stops the container apps and databases and closes the AI accounts to calls. Nothing is
 deleted. `uv run python infra/scripts/cost_cap.py` shows the state; `start` brings the services back, `set-up --amount N` changes
 the limit. After a stop, start them by hand: next month, or after raising the limit, or they are stopped again within 4 hours.

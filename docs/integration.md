@@ -1,8 +1,8 @@
-# What GHIDHA must add
+# Connecting GHIDHA
 
-ghidha-mcp works without any of this. Each step switches on one connection.
+ghidha-mcp works without any of this. Each step switches on one connection between the two systems.
 
-1. **Read from ghidha-mcp.** Add the `WebSource` port and `McpWebSource` adapter from design section 3.1. GHIDHA pins
+1. **Read from ghidha-mcp.** Add the `WebSource` port and `McpWebSource` adapter. GHIDHA pins
    `mcp<2`; that client works, because the server also accepts 2025-11-25 clients. Pin the tools with
    `contracts/tools.v1.json`. The managed identity needs `McpWeb.Read` (`MCP_GHIDHA_PRINCIPAL_ID` assigns it).
 2. **`GET /v1/corpus/sources`** as in `contracts/ghidha-sources.v1.yaml`, with app role `Corpus.Sources.Read`. Until then

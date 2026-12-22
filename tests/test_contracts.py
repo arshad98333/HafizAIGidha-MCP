@@ -89,6 +89,8 @@ def test_no_real_key_in_the_repository_and_secret_files_stay_out_of_it() -> None
     real = re.compile(r"fc-[0-9a-f]{32}|AKIA[0-9A-Z]{16}|gh[pousr]_\w{30,}|BEGIN (?:EC |RSA )?PRIVATE KEY")
     for p in Path().rglob("*"):
         if p.is_file() and not skip & set(p.parts) and p.name != ".env" and p.suffix not in (".pyc", ".lock"):
-            assert not real.search(p.read_text(encoding="utf-8", errors="ignore")), f"a key in {p}"
+            text = p.read_text(encoding="utf-8", errors="ignore")
+            assert not real.search(text), f"a key in {p}"
+            assert chr(0x2014) not in text, f"an em dash in {p}"
     for name in (".gitignore", ".dockerignore"):
         assert ".env" in Path(name).read_text().split(), f"{name} lets .env through"
