@@ -157,3 +157,38 @@ def test_server_log_lines_go_to_the_file_and_not_the_screen(tmp_path, capsys) ->
     shown = capsys.readouterr().out.splitlines()
     assert "PASS  a check" in shown and not any(x.startswith('{"time"') for x in shown)
     assert "noise" in path.read_text(encoding="utf-8").splitlines()[-2]
+
+
+@pytest.mark.parametrize(("errors", "calls", "ok"), [(1, 2, True), (3, 3, False)])
+def test_azure_internal_errors_are_tried_again(monkeypatch, errors, calls, ok) -> None:
+    seen: list[tuple[str, ...]] = []
+
+    def run(_, *command, **__) -> str:
+        seen.append(command)
+        if len(seen) <= errors:
+            exc = deploy.Failed("azd provision failed")
+            exc.output = "InternalServerError: An unexpected error occured"
+            raise exc
+        return ""
+
+    monkeypatch.setattr(deploy, "run", run)
+    monkeypatch.setattr(deploy.time, "sleep", lambda _: None)
+    if ok:
+        deploy.provision(print, "dev")
+    else:
+        with pytest.raises(deploy.Failed, match="--database-size"):
+            deploy.provision(print, "dev")
+    assert len(seen) == calls
+
+
+def test_other_provisioning_errors_stop_at_once(monkeypatch) -> None:
+    calls = []
+
+    def run(*command, **_) -> str:
+        calls.append(command)
+        raise deploy.Failed("AuthorizationFailed")
+
+    monkeypatch.setattr(deploy, "run", run)
+    with pytest.raises(deploy.Failed, match="AuthorizationFailed"):
+        deploy.provision(print, "dev")
+    assert len(calls) == 1

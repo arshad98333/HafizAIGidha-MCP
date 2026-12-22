@@ -9,6 +9,7 @@
     "image": { "value": "${SERVICE_MCP_IMAGE_NAME=mcr.microsoft.com/k8se/quickstart:latest}" },
     "ownerEmail": { "value": "${MCP_OWNER_EMAIL=}" },
     "deployGateway": { "value": "${MCP_DEPLOY_GATEWAY=false}" },
+    "databaseSize": { "value": "${MCP_DATABASE_SIZE=Standard_B1ms}" },
     "publicMcpUrl": { "value": "${MCP_CUSTOM_URL=}" },
     "ghidhaApiUrl": { "value": "${MCP_GHIDHA_URL=}" },
     "ghidhaApiAudience": { "value": "${MCP_GHIDHA_AUDIENCE=}" },

@@ -5,6 +5,7 @@ param tags object
 @minLength(13)
 param token string
 param production bool
+param databaseSize string
 param principalId string
 param principalName string
 
@@ -69,7 +70,7 @@ resource pg 'Microsoft.DBforPostgreSQL/flexibleServers@2024-08-01' = {
   name: 'psql-mcp-${token}'
   location: location
   tags: tags
-  sku: production ? { name: 'Standard_D2ds_v5', tier: 'GeneralPurpose' } : { name: 'Standard_B1ms', tier: 'Burstable' }
+  sku: production ? { name: 'Standard_D2ds_v5', tier: 'GeneralPurpose' } : { name: databaseSize, tier: 'Burstable' }
   properties: {
     version: '16'
     storage: { storageSizeGB: 32, autoGrow: 'Enabled' }

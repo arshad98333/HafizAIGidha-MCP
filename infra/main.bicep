@@ -19,6 +19,8 @@ param principalId string = ''
 
 @description('Put API Management in front (token check, rate limits). Off = clients call the container app directly.')
 param deployGateway bool = false
+@description('Burstable PostgreSQL size outside production')
+param databaseSize string = 'Standard_B1ms'
 @description('Custom https URL of the MCP endpoint on a domain verified in this tenant, e.g. https://mcp.contoso.com/ghidha-mcp/mcp. Needed for interactive sign-in from AI tools: Entra only accepts a resource URL that matches the scope.')
 param publicMcpUrl string = ''
 @description('Client IDs that may ask for tokens without a consent prompt. Default: Visual Studio Code, and the Azure CLIs (for live tests).')
@@ -72,6 +74,7 @@ module data 'modules/data.bicep' = {
     tags: tags
     token: token
     production: stage == 'prod'
+    databaseSize: databaseSize
     principalId: identity.outputs.principalId
     principalName: identity.outputs.name
   }

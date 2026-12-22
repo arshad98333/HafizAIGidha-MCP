@@ -28,7 +28,7 @@ ENTRA_ID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 
 
 class Failed(Exception):
-    pass
+    output = ""
 
 
 class Log:
@@ -138,8 +138,28 @@ def run(log: Log, *command: str, check: bool = True, quiet: bool = False) -> str
             log(text, show=not text.startswith('{"time"'))  # the server's own log lines go to the file only
     code = p.wait()
     if check and code != 0:
-        raise Failed(f"`{' '.join(command[:3])}` failed with code {code}")
+        failed = Failed(f"`{' '.join(command[:3])}` failed with code {code}")
+        failed.output = "".join(lines)
+        raise failed
     return "".join(lines) if code == 0 else ""
+
+
+def provision(log: Log, env: str, attempts: int = 3) -> None:
+    """Azure sometimes fails by itself with InternalServerError. What was created stays, so trying again is quick."""
+    for left in reversed(range(attempts)):
+        try:
+            run(log, "azd", "provision", "-e", env, "--no-prompt")
+            return
+        except Failed as exc:
+            if "InternalServerError" not in exc.output:
+                raise
+            if not left:
+                raise Failed(
+                    f"Azure failed with an internal error {attempts} times. If it is the database, its size may be short "
+                    "in this region: run this again with --database-size Standard_B2s (costs more), or try later."
+                ) from exc
+            log("Azure had an internal error. Trying again in one minute.")
+            time.sleep(60)
 
 
 def azd_values(log: Log, env: str) -> dict[str, str]:
@@ -361,12 +381,13 @@ def deploy(log: Log, a: argparse.Namespace) -> None:
         settings = {
             "AZURE_SUBSCRIPTION_ID": subscription, "AZURE_LOCATION": location, "AZURE_TENANT_ID": tenant,
             "MCP_STAGE": a.stage, "MCP_DEPLOY_GATEWAY": str(a.gateway).lower(),
+            "MCP_DATABASE_SIZE": a.database_size,
             **{k: v for k, v in ghidha.items() if k.startswith("MCP_")},
         }  # fmt: skip
         for key, value in settings.items():
             if value:
                 run(log, "azd", "env", "set", key, value, "-e", a.env, quiet=True)
-        run(log, "azd", "provision", "-e", a.env, "--no-prompt")
+        provision(log, a.env)
         values = azd_values(log, a.env)
         # No cost limit, no deployment.
         group, folder = values["AZURE_RESOURCE_GROUP"], str(a.ghidha.resolve())
@@ -395,6 +416,7 @@ def main() -> int:
     p.add_argument("--subscription")
     p.add_argument("--tenant")
     p.add_argument("--location")
+    p.add_argument("--database-size", default="Standard_B1ms", help="burstable PostgreSQL size outside production")
     p.add_argument("--gateway", action="store_true", help="add API Management (a large part of the monthly cost)")
     p.add_argument("--test-only", action="store_true")
     p.add_argument("--check", action="store_true", help="fill GHIDHA's index if empty, then test live; no deployment")
