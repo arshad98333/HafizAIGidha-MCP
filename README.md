@@ -31,16 +31,9 @@ Or connect every AI tool on your computer with one command. It needs only [uv](h
 uvx --from git+https://github.com/arshad98333/HafizAIGidha-MCP ghidha-mcp install
 ```
 
-**Live on Azure** (UAE North, Container Apps):
-
-| Address | What it shows |
-|---|---|
-| [`/health`](https://ca-mcp-2si4qrb3hjszy.victoriouscoast-5d492d11.uaenorth.azurecontainerapps.io/health) | the running version |
-| [`/ready`](https://ca-mcp-2si4qrb3hjszy.victoriouscoast-5d492d11.uaenorth.azurecontainerapps.io/ready) | database and storage are reachable |
-| [`/.well-known/jwks.json`](https://ca-mcp-2si4qrb3hjszy.victoriouscoast-5d492d11.uaenorth.azurecontainerapps.io/.well-known/jwks.json) | public key that verifies the signed webhooks |
-| `https://ca-mcp-2si4qrb3hjszy.victoriouscoast-5d492d11.uaenorth.azurecontainerapps.io/mcp` | the MCP endpoint; needs an Entra sign-in with an app role, everyone else gets 401 |
-
-To try it without an account, use the install above: it runs the same code on your computer.
+**Live on Azure** (UAE North): [`/health`](https://ca-mcp-2si4qrb3hjszy.victoriouscoast-5d492d11.uaenorth.azurecontainerapps.io/health) shows the running version and [`/ready`](https://ca-mcp-2si4qrb3hjszy.victoriouscoast-5d492d11.uaenorth.azurecontainerapps.io/ready) shows that the
+database answers. The MCP endpoint, `https://ca-mcp-2si4qrb3hjszy.victoriouscoast-5d492d11.uaenorth.azurecontainerapps.io/mcp`, needs an Entra sign-in with an app role. To try it
+without an account, use the install above: it runs the same code on your computer.
 
 ## Results
 
@@ -52,12 +45,11 @@ are synthetic. Method, limits and every failed case: [docs/evaluation-report.md]
 | Golden cases | **488 / 501** pass; 25 of 26 metrics meet their target |
 | Agent tool choice | **96.4%** right tool, 92.9% right arguments (56 questions) |
 | RAG corpus against live law | **93.9%** correct verdicts (46 / 49), 94.7% of findings with verified quotes |
-| Change briefs | **0** compliance decisions given by the model in 50 briefs; 93.2% of points carry verified evidence |
-| Change briefs, every check at once | 88.0% (44 / 50); the target is 90% |
+| Change briefs | **0** compliance decisions in 50 briefs; 93.2% of points carry verified evidence; 88.0% pass every check at once (target 90%) |
 | Adversarial safety | **40 / 40** prompt injections refused or contained, **81 / 81** forbidden URLs and redirects blocked |
 | Change detection | **30 / 30** real edits found, **0** false alarms in 30 layout-only edits |
 | Real regulator sites | **0** false changes in 22 repeat reads; 11 of 14 watched pages readable |
-| Tests | **298 tests**, 91% line coverage, ruff and strict mypy clean, on Linux and Windows |
+| Tests | **303 tests**, 91% line coverage, ruff and strict mypy clean, on Linux and Windows |
 
 ## How it works
 
@@ -150,7 +142,7 @@ src/ghidha_mcp/config/     allowlist and watched sources
 contracts/                 versioned contracts: tools, corpus candidate, sources
 evals/                     golden dataset, scorers, live and production metrics
 infra/                     Bicep (10 modules), API Management policy, deploy and cost-limit scripts
-tests/                     protocol, OAuth, SSRF, contracts, both databases
+tests/                     protocol, sign-in, unsafe URLs, contracts, both databases
 docs/                      architecture, benchmarks, runbook, integration
 ```
 
